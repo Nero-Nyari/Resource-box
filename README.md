@@ -1,6 +1,9 @@
 [使用说明.md](https://github.com/user-attachments/files/28665514/default.md)
 # 资源盒 - 使用说明
 
+<img width="374" height="120" alt="image" src="https://github.com/user-attachments/assets/8bde73d3-e832-4c64-9dbf-36e3ac7089f8" />
+这些文件夹需要自己添加（其实也不需要直接将资源丢进项目文件夹里面也可以自动识别分类）
+
 ## 项目简介
 
 **资源盒** 是一个本地文件资源管理 Web 应用，基于 HTML + CSS + JavaScript 构建，配合 Python 后端服务器使用。它可以自动扫描指定目录下的所有资源文件，按类型智能分类，提供美观的网格/列表视图浏览、搜索、收藏、预览等功能。
@@ -21,7 +24,7 @@
 ├── scan.ps1            # PowerShell 文件扫描脚本
 ├── test_server.py      # Python 本地服务器（后端 API）
 ├── book/               # 电子书资源目录
-├── game/               # 游戏资源目录（含 ROM 和模拟器）
+├── game/               # 游戏资源目录
 ├── images/             # 图片资源目录
 ├── music/              # 音乐资源目录
 ├── videos/             # 视频资源目录
