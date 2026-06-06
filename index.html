@@ -1,0 +1,807 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+  <meta http-equiv="Pragma" content="no-cache">
+  <meta http-equiv="Expires" content="0">
+  <title>资源盒</title>
+  <link rel="stylesheet" href="style.css?v=2.3">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+</head>
+<body>
+  <div id="no-filelist">
+    <div class="no-filelist-box">
+      <div class="no-filelist-icon">📦</div>
+      <h1>资源盒</h1>
+      <p>尚未生成文件列表</p>
+      <p class="hint">请双击运行 <strong>generate.bat</strong> 来扫描资源文件</p>
+      <p class="hint small">扫描完成后刷新此页面即可使用</p>
+      <button id="no-filelist-refresh" class="no-filelist-refresh-btn">🔄 立即扫描</button>
+    </div>
+  </div>
+
+  <div id="app" style="display:none">
+    <aside id="sidebar">
+      <div class="sidebar-header">
+        <span class="logo">📦</span>
+        <span class="logo-text">资源盒</span>
+        <button id="sidebar-close" class="icon-btn" title="收起菜单">✕</button>
+      </div>
+      <div class="sidebar-meta" id="sidebar-meta"></div>
+      <nav id="sidebar-nav">
+        <a href="#" class="nav-item active" data-view="home">
+          <span class="nav-icon">🏠</span><span class="nav-label">首页</span>
+        </a>
+        <div class="nav-group-title">资源分类</div>
+        <a href="#" class="nav-item" data-view="all">
+          <span class="nav-icon">📋</span><span class="nav-label">全部</span><span class="nav-badge" id="badge-all"></span>
+        </a>
+        <a href="#" class="nav-item" data-view="video">
+          <span class="nav-icon">🎬</span><span class="nav-label">视频</span><span class="nav-badge" id="badge-video"></span>
+        </a>
+        <a href="#" class="nav-item" data-view="image">
+          <span class="nav-icon">🖼️</span><span class="nav-label">图片</span><span class="nav-badge" id="badge-image"></span>
+        </a>
+        <a href="#" class="nav-item" data-view="gif">
+          <span class="nav-icon">✨</span><span class="nav-label">动图</span><span class="nav-badge" id="badge-gif"></span>
+        </a>
+        <a href="#" class="nav-item" data-view="game">
+          <span class="nav-icon">🎮</span><span class="nav-label">游戏</span><span class="nav-badge" id="badge-game"></span>
+        </a>
+        <a href="#" class="nav-item" data-view="app">
+          <span class="nav-icon">📱</span><span class="nav-label">应用</span><span class="nav-badge" id="badge-app"></span>
+        </a>
+        <a href="#" class="nav-item" data-view="book">
+          <span class="nav-icon">📚</span><span class="nav-label">书籍</span><span class="nav-badge" id="badge-book"></span>
+        </a>
+        <a href="#" class="nav-item" data-view="audio">
+          <span class="nav-icon">🎵</span><span class="nav-label">音频</span><span class="nav-badge" id="badge-audio"></span>
+        </a>
+        <a href="#" class="nav-item" data-view="other">
+          <span class="nav-icon">📁</span><span class="nav-label">其他</span><span class="nav-badge" id="badge-other"></span>
+        </a>
+        <div class="nav-group-title">文件夹</div>
+        <div id="folder-tree" class="folder-tree"></div>
+        <div class="nav-group-title">个人</div>
+        <a href="#" class="nav-item" data-view="favorites">
+          <span class="nav-icon">⭐</span><span class="nav-label">收藏夹</span><span class="nav-badge" id="badge-fav"></span>
+        </a>
+        <a href="#" class="nav-item" data-view="recent">
+          <span class="nav-icon">🕐</span><span class="nav-label">最近浏览</span>
+        </a>
+        <a href="#" class="nav-item" data-view="stats">
+          <span class="nav-icon">📊</span><span class="nav-label">统计信息</span>
+        </a>
+        <a href="#" class="nav-item" data-view="explanation">
+          <span class="nav-icon">📖</span><span class="nav-label">说明</span>
+        </a>
+        <a href="#" class="nav-item" id="nav-settings">
+          <span class="nav-icon">⚙️</span><span class="nav-label">界面美化设置</span>
+        </a>
+      </nav>
+    </aside>
+
+    <div id="sidebar-mask"></div>
+
+    <main id="main">
+      <header id="topbar">
+        <button id="menu-toggle" class="icon-btn" title="菜单">☰</button>
+        <div class="search-box">
+          <span class="search-icon">🔍</span>
+          <input type="text" id="search-input" placeholder="搜索文件名...">
+          <button id="filter-toggle" class="filter-toggle-btn" title="高级筛选">⚙</button>
+          <button id="search-clear" class="search-clear" style="display:none">✕</button>
+        </div>
+        <div class="topbar-actions">
+          <div class="view-toggle">
+            <button id="btn-grid" class="vt-btn active" title="网格视图">
+              <svg width="16" height="16" viewBox="0 0 16 16"><rect x="1" y="1" width="6" height="6" rx="1"/><rect x="9" y="1" width="6" height="6" rx="1"/><rect x="1" y="9" width="6" height="6" rx="1"/><rect x="9" y="9" width="6" height="6" rx="1"/></svg>
+            </button>
+            <button id="btn-list" class="vt-btn" title="列表视图">
+              <svg width="16" height="16" viewBox="0 0 16 16"><rect x="1" y="2" width="14" height="2.5" rx="1"/><rect x="1" y="6.75" width="14" height="2.5" rx="1"/><rect x="1" y="11.5" width="14" height="2.5" rx="1"/></svg>
+            </button>
+          </div>
+          <select id="sort-select" class="sort-select" title="排序方式">
+            <option value="name">名称</option>
+            <option value="size">大小</option>
+            <option value="modified">日期</option>
+            <option value="ext">类型</option>
+          </select>
+          <button id="sort-order" class="icon-btn" title="升序" data-order="asc">↑</button>
+          <button id="btn-refresh" class="btn-refresh" title="刷新资源列表"><span class="refresh-icon">🔄</span><span class="refresh-label">刷新</span></button>
+          <button id="btn-add" class="icon-btn" title="添加文件">➕</button>
+          <button id="btn-delete" class="icon-btn" title="删除文件">🗑️</button>
+          <button id="btn-batch" class="icon-btn" title="批量操作">☑</button>
+        </div>
+      </header>
+
+      <div id="batch-bar" style="display:none">
+        <label class="batch-check"><input type="checkbox" id="select-all"> 全选</label>
+        <span id="batch-count" class="batch-count">已选 0 项</span>
+        <div class="batch-actions">
+          <button id="batch-fav" class="batch-btn">⭐ 收藏</button>
+          <button id="batch-unfav" class="batch-btn">☆ 取消收藏</button>
+          <button id="batch-rename" class="batch-btn">✏️ 重命名</button>
+          <button id="batch-copy" class="batch-btn">📋 复制路径</button>
+          <button id="batch-export" class="batch-btn batch-export" disabled title="导出选中的文件到指定位置">📥 导出</button>
+          <button id="batch-cancel" class="batch-btn danger">✕ 取消</button>
+        </div>
+      </div>
+
+      <div id="content" class="content"></div>
+    </main>
+  </div>
+
+  <div id="media-viewer" class="media-viewer" style="display:none">
+    <div class="mv-overlay"></div>
+    <div class="mv-toolbar">
+      <span id="mv-title" class="mv-title"></span>
+      <span id="mv-counter" class="mv-counter"></span>
+      <div class="mv-zoom-controls">
+        <button id="mv-zoom-out" class="mv-zoom-btn" title="缩小 (-)">−</button>
+        <span id="mv-zoom-level" class="mv-zoom-level">100%</span>
+        <button id="mv-zoom-in" class="mv-zoom-btn" title="放大 (+)">+</button>
+        <button id="mv-zoom-reset" class="mv-zoom-btn mv-zoom-reset-btn" title="重置缩放 (0)">↺</button>
+      </div>
+      <div class="mv-toolbar-right">
+        <button id="mv-prev" class="mv-btn" title="上一个">◀</button>
+        <button id="mv-next" class="mv-btn" title="下一个">▶</button>
+        <button id="mv-close" class="mv-btn" title="关闭 (Esc)">✕</button>
+      </div>
+    </div>
+    <div id="mv-body" class="mv-body">
+      <div id="mv-content" class="mv-content"></div>
+    </div>
+  </div>
+
+  <div id="detail-backdrop" class="detail-backdrop" style="display:none"></div>
+  <div id="file-detail" class="detail-panel" style="display:none">
+    <div class="detail-header">
+      <h3 id="detail-name"></h3>
+      <button id="detail-close" class="icon-btn">✕</button>
+    </div>
+    <div id="detail-preview" class="detail-preview"></div>
+    <div id="detail-info" class="detail-info"></div>
+    <div id="detail-actions" class="detail-actions"></div>
+  </div>
+
+  <!-- 书籍阅读器 -->
+  <div id="book-reader-overlay" class="book-reader-overlay" style="display:none"></div>
+  <div id="book-reader" class="book-reader" style="display:none">
+    <!-- 目录/书签侧边栏 -->
+    <div id="br-toc-sidebar" class="br-toc-sidebar">
+      <div class="br-toc-header">
+        <div class="br-toc-tabs">
+          <button id="br-tab-toc" class="br-toc-tab active" data-tab="toc">📖 目录</button>
+          <button id="br-tab-bookmark" class="br-toc-tab" data-tab="bookmark">🔖 书签</button>
+        </div>
+        <button id="br-toc-close" class="br-toc-close-btn" title="关闭">✕</button>
+      </div>
+      <!-- 目录面板 -->
+      <div id="br-toc-panel" class="br-toc-panel">
+        <div id="br-toc-list" class="br-toc-list"></div>
+      </div>
+      <!-- 书签面板 -->
+      <div id="br-bookmark-panel" class="br-toc-panel" style="display:none">
+        <div id="br-bookmark-add" class="br-bookmark-add">
+          <button id="br-bookmark-add-btn" class="br-bookmark-add-btn">+ 添加当前页书签</button>
+        </div>
+        <div id="br-bookmark-list" class="br-toc-list"></div>
+      </div>
+    </div>
+    <div id="br-toc-mask" class="br-toc-mask" style="display:none"></div>
+    <!-- 书签编辑弹窗 -->
+    <div id="br-bookmark-edit-overlay" class="br-bookmark-edit-overlay" style="display:none">
+      <div class="br-bookmark-edit-modal">
+        <div class="br-bookmark-edit-header">编辑书签</div>
+        <div class="br-bookmark-edit-body">
+          <label class="br-bookmark-edit-label">标签名称</label>
+          <input id="br-bookmark-edit-input" class="br-bookmark-edit-input" type="text" placeholder="输入书签名称..." maxlength="50">
+          <div class="br-bookmark-edit-page"></div>
+        </div>
+        <div class="br-bookmark-edit-footer">
+          <button id="br-bookmark-edit-cancel" class="br-bookmark-edit-btn cancel">取消</button>
+          <button id="br-bookmark-edit-save" class="br-bookmark-edit-btn save">保存</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="br-toolbar">
+      <button id="br-toc-btn" class="br-btn" title="目录/书签">☰</button>
+      <button id="br-bookmark-quick-btn" class="br-btn" title="添加书签" style="display:none">🔖</button>
+      <span id="br-title" class="br-title"></span>
+      <span id="br-page-info" class="br-page-info"></span>
+      <div class="br-toolbar-actions">
+        <div id="br-font-controls" class="br-font-controls">
+          <button id="br-font-decrease" class="br-zoom-btn" title="缩小字体">A-</button>
+          <span id="br-font-size" class="br-font-size-label">16px</span>
+          <button id="br-font-increase" class="br-zoom-btn" title="放大字体">A+</button>
+          <span class="br-ctrl-sep"></span>
+          <button id="br-line-decrease" class="br-zoom-btn" title="缩小行距">行-</button>
+          <span id="br-line-size" class="br-font-size-label">1.8</span>
+          <button id="br-line-increase" class="br-zoom-btn" title="放大行距">行+</button>
+        </div>
+        <div id="br-pdf-zoom-controls" class="br-font-controls" style="display:none">
+          <button id="br-mode-toggle" class="br-zoom-btn br-mode-toggle" title="切换阅读模式">📄</button>
+          <span class="br-ctrl-sep"></span>
+          <button id="br-zoom-out" class="br-zoom-btn" title="缩小">−</button>
+          <span id="br-zoom-level" class="br-font-size-label">100%</span>
+          <button id="br-zoom-in" class="br-zoom-btn" title="放大">+</button>
+        </div>
+        <button id="br-prev" class="br-btn" title="上一页" style="display:none">◀</button>
+        <button id="br-next" class="br-btn" title="下一页" style="display:none">▶</button>
+        <button id="br-close" class="br-btn" title="关闭 (Esc)">✕</button>
+      </div>
+    </div>
+    <div id="br-body" class="br-body">
+      <div id="br-txt-content" class="br-txt-content" style="display:none"></div>
+      <div id="br-pdf-content" class="br-pdf-content" style="display:none">
+        <canvas id="br-pdf-canvas"></canvas>
+      </div>
+      <div id="br-pdf-continuous" class="br-pdf-continuous" style="display:none"></div>
+      <div id="br-loading" class="br-loading">
+        <div class="br-loading-spinner"></div>
+        <span id="br-loading-text">正在加载文件...</span>
+      </div>
+      <div id="br-error" class="br-error" style="display:none">
+        <div class="br-error-icon">⚠️</div>
+        <p id="br-error-text"></p>
+      </div>
+    </div>
+  </div>
+
+  <div id="settings-overlay" class="settings-overlay" style="display:none"></div>
+  <div id="settings-modal" class="settings-modal" style="display:none">
+    <div class="settings-header">
+      <span class="settings-title">🎨 界面美化设置</span>
+      <button id="settings-close" class="icon-btn">✕</button>
+    </div>
+    <div class="settings-body">
+      <div class="settings-mode-tabs">
+        <button class="settings-tab active" data-mode="split">分散型自定义</button>
+        <button class="settings-tab" data-mode="unified">全面型自定义</button>
+      </div>
+
+      <div id="settings-split" class="settings-section">
+        <div class="settings-group">
+          <label class="settings-label">侧边栏背景</label>
+          <div class="settings-color-row">
+            <input type="color" id="bg-sidebar-color" class="settings-color-input" value="#161b22">
+            <span class="settings-color-hex" id="bg-sidebar-hex">#161b22</span>
+            <button class="settings-img-btn" id="bg-sidebar-img-btn">🖼️ 图片</button>
+            <button class="settings-clear-btn" id="bg-sidebar-clear">✕ 清除</button>
+          </div>
+          <div class="settings-preview-img" id="bg-sidebar-preview" style="display:none">
+            <img id="bg-sidebar-img-preview" src="" alt="">
+          </div>
+        </div>
+        <div class="settings-group">
+          <label class="settings-label">顶部栏背景</label>
+          <div class="settings-color-row">
+            <input type="color" id="bg-topbar-color" class="settings-color-input" value="#161b22">
+            <span class="settings-color-hex" id="bg-topbar-hex">#161b22</span>
+            <button class="settings-img-btn" id="bg-topbar-img-btn">🖼️ 图片</button>
+            <button class="settings-clear-btn" id="bg-topbar-clear">✕ 清除</button>
+          </div>
+          <div class="settings-preview-img" id="bg-topbar-preview" style="display:none">
+            <img id="bg-topbar-img-preview" src="" alt="">
+          </div>
+        </div>
+        <div class="settings-group">
+          <label class="settings-label">主内容区背景</label>
+          <div class="settings-color-row">
+            <input type="color" id="bg-main-color" class="settings-color-input" value="#0d1117">
+            <span class="settings-color-hex" id="bg-main-hex">#0d1117</span>
+            <button class="settings-img-btn" id="bg-main-img-btn">🖼️ 图片</button>
+            <button class="settings-clear-btn" id="bg-main-clear">✕ 清除</button>
+          </div>
+          <div class="settings-preview-img" id="bg-main-preview" style="display:none">
+            <img id="bg-main-img-preview" src="" alt="">
+          </div>
+        </div>
+        <div class="settings-group">
+          <label class="settings-label">游戏详细栏背景</label>
+          <div class="settings-color-row">
+            <input type="color" id="bg-detail-color" class="settings-color-input" value="#161b22">
+            <span class="settings-color-hex" id="bg-detail-hex">#161b22</span>
+            <button class="settings-img-btn" id="bg-detail-img-btn">🖼️ 图片</button>
+            <button class="settings-clear-btn" id="bg-detail-clear">✕ 清除</button>
+          </div>
+          <div class="settings-preview-img" id="bg-detail-preview" style="display:none">
+            <img id="bg-detail-img-preview" src="" alt="">
+          </div>
+        </div>
+        <div class="settings-divider-title">线条颜色自定义</div>
+        <div class="settings-group">
+          <label class="settings-label">边框线颜色</label>
+          <div class="settings-color-row">
+            <input type="color" id="line-border-color" class="settings-color-input" value="#30363d">
+            <span class="settings-color-hex" id="line-border-hex">#30363d</span>
+            <button class="settings-reset-line-btn" id="line-border-reset" title="恢复默认">↩</button>
+          </div>
+          <div class="settings-preset-row" id="line-border-presets"></div>
+        </div>
+        <div class="settings-group">
+          <label class="settings-label">分隔线颜色</label>
+          <div class="settings-color-row">
+            <input type="color" id="line-divider-color" class="settings-color-input" value="#21262d">
+            <span class="settings-color-hex" id="line-divider-hex">#21262d</span>
+            <button class="settings-reset-line-btn" id="line-divider-reset" title="恢复默认">↩</button>
+          </div>
+          <div class="settings-preset-row" id="line-divider-presets"></div>
+        </div>
+        <div class="settings-group">
+          <label class="settings-label">装饰线颜色</label>
+          <div class="settings-color-row">
+            <input type="color" id="line-accent-color" class="settings-color-input" value="#58a6ff">
+            <span class="settings-color-hex" id="line-accent-hex">#58a6ff</span>
+            <button class="settings-reset-line-btn" id="line-accent-reset" title="恢复默认">↩</button>
+          </div>
+          <div class="settings-preset-row" id="line-accent-presets"></div>
+        </div>
+      </div>
+
+      <div id="settings-unified" class="settings-section" style="display:none">
+        <div class="settings-group">
+          <label class="settings-label">全局背景颜色</label>
+          <div class="settings-color-row">
+            <input type="color" id="bg-unified-color" class="settings-color-input" value="#0d1117">
+            <span class="settings-color-hex" id="bg-unified-hex">#0d1117</span>
+            <button class="settings-img-btn" id="bg-unified-img-btn">🖼️ 图片</button>
+            <button class="settings-clear-btn" id="bg-unified-clear">✕ 清除</button>
+          </div>
+          <div class="settings-preview-img" id="bg-unified-preview" style="display:none">
+            <img id="bg-unified-img-preview" src="" alt="">
+          </div>
+        </div>
+        <div class="settings-divider-title">线条颜色自定义</div>
+        <div class="settings-group">
+          <label class="settings-label">边框线颜色</label>
+          <div class="settings-color-row">
+            <input type="color" id="line-border-color-u" class="settings-color-input" value="#30363d">
+            <span class="settings-color-hex" id="line-border-hex-u">#30363d</span>
+            <button class="settings-reset-line-btn" id="line-border-reset-u" title="恢复默认">↩</button>
+          </div>
+          <div class="settings-preset-row" id="line-border-presets-u"></div>
+        </div>
+        <div class="settings-group">
+          <label class="settings-label">分隔线颜色</label>
+          <div class="settings-color-row">
+            <input type="color" id="line-divider-color-u" class="settings-color-input" value="#21262d">
+            <span class="settings-color-hex" id="line-divider-hex-u">#21262d</span>
+            <button class="settings-reset-line-btn" id="line-divider-reset-u" title="恢复默认">↩</button>
+          </div>
+          <div class="settings-preset-row" id="line-divider-presets-u"></div>
+        </div>
+        <div class="settings-group">
+          <label class="settings-label">装饰线颜色</label>
+          <div class="settings-color-row">
+            <input type="color" id="line-accent-color-u" class="settings-color-input" value="#58a6ff">
+            <span class="settings-color-hex" id="line-accent-hex-u">#58a6ff</span>
+            <button class="settings-reset-line-btn" id="line-accent-reset-u" title="恢复默认">↩</button>
+          </div>
+          <div class="settings-preset-row" id="line-accent-presets-u"></div>
+        </div>
+      </div>
+
+      <div class="settings-group">
+        <label class="settings-label">缩略图缓存</label>
+        <div class="settings-color-row">
+          <span class="settings-color-hex" style="flex:1">视频缩略图缓存存储在 IndexedDB 中，加速后续加载</span>
+          <button class="settings-clear-btn" id="clear-thumb-cache">🗑️ 清除缓存</button>
+        </div>
+      </div>
+
+      <div class="settings-actions">
+        <button id="settings-import" class="settings-btn" title="导入设置">📥 导入</button>
+        <button id="settings-export" class="settings-btn" title="导出设置">📤 导出</button>
+        <button id="settings-reset" class="settings-btn danger-btn">↩ 恢复默认</button>
+        <button id="settings-apply" class="settings-btn primary-btn">✓ 应用</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="add-overlay" class="settings-overlay" style="display:none"></div>
+  <div id="add-modal" class="settings-modal" style="display:none">
+    <div class="settings-header">
+      <span class="settings-title">➕ 添加文件</span>
+      <button id="add-close" class="icon-btn">✕</button>
+    </div>
+    <div class="settings-body">
+      <div class="settings-group">
+        <label class="settings-label">目标文件夹</label>
+        <div class="add-folder-select">
+          <input type="text" id="add-folder-input" class="add-folder-input" placeholder="选择或输入目标文件夹路径..." readonly>
+          <button id="add-folder-btn" class="settings-img-btn">📁 选择</button>
+          <button id="add-folder-clear" class="settings-clear-btn">✕ 清除</button>
+        </div>
+        <div id="add-folder-picker" class="add-folder-picker" style="display:none">
+          <div id="add-folder-tree" class="add-folder-tree"></div>
+        </div>
+      </div>
+      <div class="settings-group">
+        <label class="settings-label">拖拽文件到此处</label>
+        <div id="add-dropzone" class="add-dropzone">
+          <div class="add-dropzone-content">
+            <span class="add-dropzone-icon">📂</span>
+            <p class="add-dropzone-text">将文件拖至此处</p>
+            <p class="add-dropzone-hint">或点击选择文件</p>
+            <input type="file" id="add-file-input" multiple style="display:none">
+          </div>
+        </div>
+      </div>
+      <div id="add-file-list" class="add-file-list" style="display:none">
+        <label class="settings-label">待添加文件</label>
+        <div id="add-file-items" class="add-file-items"></div>
+      </div>
+      <div id="add-progress" class="add-progress" style="display:none">
+        <div class="add-progress-bar">
+          <div class="add-progress-fill" id="add-progress-fill"></div>
+        </div>
+        <span class="add-progress-text" id="add-progress-text">0%</span>
+      </div>
+    </div>
+    <div class="settings-actions">
+      <button id="add-cancel" class="settings-btn danger-btn">✕ 取消</button>
+      <button id="add-submit" class="settings-btn primary-btn" disabled>✓ 开始添加</button>
+    </div>
+  </div>
+
+  <div id="delete-overlay" class="settings-overlay" style="display:none"></div>
+  <div id="delete-modal" class="settings-modal" style="display:none;width:420px">
+    <div class="settings-header">
+      <span class="settings-title">🗑️ 确认删除</span>
+      <button id="delete-close" class="icon-btn">✕</button>
+    </div>
+    <div class="settings-body" style="padding:24px 22px;text-align:center">
+      <div style="font-size:40px;margin-bottom:12px">⚠️</div>
+      <p id="delete-message" style="font-size:14px;color:var(--text-primary);line-height:1.6;margin-bottom:4px">确定要删除此文件吗？</p>
+    </div>
+    <div class="settings-actions">
+      <button id="delete-cancel" class="settings-btn" style="background:var(--bg-tertiary);color:var(--text-primary)">✕ 取消</button>
+      <button id="delete-confirm" class="settings-btn danger-btn">🗑️ 确认删除</button>
+    </div>
+  </div>
+
+  <div id="export-overlay" class="settings-overlay" style="display:none"></div>
+  <div id="export-modal" class="settings-modal" style="display:none;width:440px">
+    <div class="settings-header">
+      <span class="settings-title">📥 导出文件</span>
+      <button id="export-close" class="icon-btn">✕</button>
+    </div>
+    <div class="settings-body" id="export-body">
+      <div id="export-progress-section">
+        <div class="export-progress-info">
+          <span id="export-progress-icon" class="export-progress-icon">⏳</span>
+          <p id="export-progress-text" class="export-progress-text">正在准备导出...</p>
+        </div>
+        <div class="refresh-progress" style="margin-top:16px">
+          <div class="refresh-progress-bar">
+            <div class="refresh-progress-fill" id="export-progress-fill" style="width:0%"></div>
+          </div>
+          <div class="refresh-progress-text" id="export-progress-detail">0 / 0</div>
+        </div>
+      </div>
+      <div id="export-result-section" style="display:none">
+        <div class="export-result-info">
+          <span id="export-result-icon" class="export-result-icon"></span>
+          <p id="export-result-text" class="export-result-text"></p>
+          <p id="export-result-detail" class="export-result-detail"></p>
+        </div>
+      </div>
+    </div>
+    <div class="settings-actions">
+      <button id="export-result-close" class="settings-btn" style="background:var(--bg-tertiary);color:var(--text-primary);display:none">✕ 关闭</button>
+    </div>
+  </div>
+
+  <div id="refresh-overlay" class="refresh-overlay" style="display:none">
+    <div class="refresh-box">
+      <div class="refresh-spinner"></div>
+      <div class="refresh-title">系统正在刷新，请稍候...</div>
+      <div class="refresh-subtitle" id="refresh-subtitle">正在重新扫描资源文件</div>
+      <div class="refresh-progress">
+        <div class="refresh-progress-bar">
+          <div class="refresh-progress-fill" id="refresh-progress-fill"></div>
+        </div>
+        <div class="refresh-progress-text" id="refresh-progress-text">正在准备...</div>
+      </div>
+      <div class="refresh-estimate" id="refresh-estimate"></div>
+    </div>
+  </div>
+
+  <div id="audio-player" class="audio-player" style="display:none">
+    <div class="ap-progress-wrap" id="ap-progress-wrap">
+      <div class="ap-progress-track">
+        <div class="ap-progress-fill" id="ap-progress-fill"></div>
+      </div>
+    </div>
+    <div class="ap-info">
+      <div class="ap-cover" id="ap-cover">
+        <span class="ap-cover-icon">🎵</span>
+        <img id="ap-cover-img" src="" alt="" style="display:none">
+      </div>
+      <div class="ap-text">
+        <div class="ap-title" id="ap-title">未在播放</div>
+        <div class="ap-time" id="ap-time">0:00 / 0:00</div>
+      </div>
+    </div>
+    <div class="ap-controls">
+      <button id="ap-prev" class="ap-btn" title="上一首">⏮</button>
+      <button id="ap-play" class="ap-btn ap-play-btn" title="播放/暂停">▶</button>
+      <button id="ap-next" class="ap-btn" title="下一首">⏭</button>
+      <button id="ap-playlist-btn" class="ap-btn" title="播放列表">☰</button>
+    </div>
+    <div class="ap-right">
+      <div class="ap-volume-wrap">
+        <button id="ap-volume-btn" class="ap-btn" title="音量">🔊</button>
+        <input type="range" id="ap-volume" class="ap-volume-slider" min="0" max="100" value="80">
+      </div>
+      <button id="ap-minimize" class="ap-btn ap-close-btn" title="隐藏播放器">—</button>
+      <button id="ap-close-player" class="ap-btn ap-close-btn" title="关闭播放器">✕</button>
+    </div>
+  </div>
+
+  <div id="ap-float-btn" class="ap-float-btn" style="display:none" title="展开播放器">
+    <span class="ap-float-icon">🎵</span>
+  </div>
+
+  <div id="immersive-page" class="immersive-page">
+    <div class="imm-bg" id="imm-bg"></div>
+    <div class="imm-content">
+      <button id="imm-close" class="imm-close-btn" title="返回">▼</button>
+      <button id="imm-gradient-btn" class="imm-gradient-btn" title="渐变背景设置">🎨</button>
+      <div class="imm-carousel-wrap">
+        <div class="imm-carousel-container">
+          <div class="imm-carousel" id="imm-carousel"></div>
+        </div>
+      </div>
+      <div class="imm-info">
+        <div class="imm-track-title" id="imm-track-title">未在播放</div>
+        <div class="imm-artist-name" id="imm-artist-name">&nbsp;</div>
+      </div>
+      <div class="imm-progress-wrap" id="imm-progress-wrap">
+        <div class="imm-progress-track">
+          <div class="imm-progress-fill" id="imm-progress-fill"></div>
+        </div>
+        <div class="imm-time-row">
+          <span id="imm-time-current">0:00</span>
+          <span id="imm-time-total">0:00</span>
+        </div>
+      </div>
+      <div class="imm-controls">
+        <button id="imm-prev" class="imm-ctrl-btn" title="上一首">⏮</button>
+        <button id="imm-play" class="imm-ctrl-btn imm-play-btn" title="播放/暂停">▶</button>
+        <button id="imm-next" class="imm-ctrl-btn" title="下一首">⏭</button>
+      </div>
+      <div class="imm-dots" id="imm-dots"></div>
+    </div>
+  </div>
+
+  <!-- 渐变背景设置面板 -->
+  <div id="gradient-overlay" class="settings-overlay" style="display:none"></div>
+  <div id="gradient-modal" class="settings-modal gradient-modal" style="display:none">
+    <div class="settings-header">
+      <span class="settings-title">🎨 渐变背景设置</span>
+      <button id="gradient-close" class="icon-btn">✕</button>
+    </div>
+    <div class="settings-body">
+      <p class="gradient-desc">设置沉浸模式的渐变背景色，切换曲目时自动轮换显示</p>
+      <div id="gradient-preset-list" class="gradient-preset-list"></div>
+      <button id="gradient-add-btn" class="gradient-add-btn">+ 添加新渐变</button>
+      <div id="gradient-edit" class="gradient-edit" style="display:none">
+        <div class="settings-group">
+          <label class="settings-label">渐变名称</label>
+          <input type="text" id="gradient-name-input" class="gradient-name-input" placeholder="自定义名称（可选）">
+        </div>
+        <div class="settings-group">
+          <label class="settings-label">渐变方向</label>
+          <div id="gradient-direction-select" class="gradient-direction-select">
+            <button class="gradient-dir-btn active" data-dir="to right" title="水平 →">→</button>
+            <button class="gradient-dir-btn" data-dir="to left" title="水平 ←">←</button>
+            <button class="gradient-dir-btn" data-dir="to bottom" title="垂直 ↓">↓</button>
+            <button class="gradient-dir-btn" data-dir="to top" title="垂直 ↑">↑</button>
+            <button class="gradient-dir-btn" data-dir="to bottom right" title="对角线 ↘">↘</button>
+            <button class="gradient-dir-btn" data-dir="to bottom left" title="对角线 ↙">↙</button>
+            <button class="gradient-dir-btn" data-dir="to top right" title="对角线 ↗">↗</button>
+            <button class="gradient-dir-btn" data-dir="to top left" title="对角线 ↖">↖</button>
+            <button class="gradient-dir-btn" data-dir="radial" title="径向">◉</button>
+          </div>
+        </div>
+        <div class="settings-group">
+          <label class="settings-label">渐变颜色 <span class="gradient-color-count" id="gradient-color-count"></span></label>
+          <div id="gradient-colors" class="gradient-colors"></div>
+          <button id="gradient-add-color" class="gradient-add-color-btn">+ 添加颜色</button>
+        </div>
+        <div class="settings-group">
+          <label class="settings-label">预览</label>
+          <div id="gradient-preview" class="gradient-preview-box"></div>
+        </div>
+        <div class="gradient-edit-actions">
+          <button id="gradient-save" class="settings-btn primary-btn">✓ 保存</button>
+          <button id="gradient-cancel" class="settings-btn danger-btn">✕ 取消</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="vp-overlay" class="vp-overlay" style="display:none"></div>
+  <div id="vp-dialog" class="vp-dialog" style="display:none">
+    <div class="vp-header">
+      <span>🖼️ 生成视频预览图</span>
+      <button id="vp-close" class="icon-btn">✕</button>
+    </div>
+    <div class="vp-body">
+      <div class="vp-desc">选择需要更换预览图的视频，并输入帧提取时间点（秒）</div>
+      <div class="vp-select-row">
+        <label class="vp-select-all"><input type="checkbox" id="vp-select-all-cb"> 全选</label>
+        <span id="vp-selected-count" class="vp-selected-count">已选 0 个</span>
+      </div>
+      <div id="vp-list" class="vp-video-list"></div>
+      <div class="vp-input-row">
+        <label class="vp-time-label">时间点（秒）：<input type="number" id="vp-time-input" class="vp-time-input" min="0" step="0.1" value="1" placeholder="秒"></label>
+        <span class="vp-time-hint" style="font-size:11px;color:var(--text-muted)">例: 1.5 = 第1.5秒</span>
+      </div>
+      <div id="vp-progress-section" class="vp-progress-area" style="display:none">
+        <div class="vp-progress-bar">
+          <div class="vp-progress-fill" id="vp-progress-fill" style="width:0%"></div>
+        </div>
+        <div class="vp-progress-text" id="vp-progress-text">0 / 0</div>
+        <div class="vp-processing-text" id="vp-progress-status">准备中...</div>
+      </div>
+    </div>
+    <div class="vp-footer">
+      <button id="vp-cancel" class="vp-btn">✕ 取消</button>
+      <button id="vp-confirm" class="vp-btn vp-btn-confirm">✓ 确定生成</button>
+    </div>
+  </div>
+
+  <!-- 搜索高级筛选面板 -->
+  <div id="filter-panel" class="filter-panel" style="display:none">
+    <div class="filter-panel-inner">
+      <div class="filter-row">
+        <label class="filter-label">文件类型</label>
+        <div id="filter-type-chips" class="filter-chips">
+          <button class="filter-chip active" data-type="all">全部</button>
+          <button class="filter-chip" data-type="video">视频</button>
+          <button class="filter-chip" data-type="image">图片</button>
+          <button class="filter-chip" data-type="gif">动图</button>
+          <button class="filter-chip" data-type="audio">音频</button>
+          <button class="filter-chip" data-type="book">书籍</button>
+          <button class="filter-chip" data-type="app">应用</button>
+          <button class="filter-chip" data-type="game">游戏</button>
+          <button class="filter-chip" data-type="other">其他</button>
+        </div>
+      </div>
+      <div class="filter-row">
+        <label class="filter-label">文件大小</label>
+        <div class="filter-size-row">
+          <select id="filter-size-op" class="filter-select">
+            <option value="any">不限</option>
+            <option value="lt">小于</option>
+            <option value="gt">大于</option>
+            <option value="between">介于</option>
+          </select>
+          <input type="number" id="filter-size-min" class="filter-input-num" placeholder="最小 MB" min="0">
+          <span id="filter-size-sep" class="filter-sep" style="display:none">~</span>
+          <input type="number" id="filter-size-max" class="filter-input-num" placeholder="最大 MB" min="0" style="display:none">
+        </div>
+      </div>
+      <div class="filter-row">
+        <label class="filter-label">修改日期</label>
+        <div class="filter-date-row">
+          <input type="date" id="filter-date-from" class="filter-input-date">
+          <span class="filter-sep">~</span>
+          <input type="date" id="filter-date-to" class="filter-input-date">
+        </div>
+      </div>
+      <div class="filter-actions">
+        <button id="filter-apply" class="filter-btn-primary">应用筛选</button>
+        <button id="filter-reset" class="filter-btn-secondary">重置</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- PDF搜索栏 -->
+  <div id="br-search-bar" class="br-search-bar" style="display:none">
+    <div class="br-search-inner">
+      <input type="text" id="br-search-input" class="br-search-input" placeholder="搜索文本...">
+      <span id="br-search-count" class="br-search-count"></span>
+      <button id="br-search-prev" class="br-search-nav" title="上一个">▲</button>
+      <button id="br-search-next" class="br-search-nav" title="下一个">▼</button>
+      <button id="br-search-close" class="br-search-close" title="关闭搜索">✕</button>
+    </div>
+  </div>
+
+  <!-- 音频播放列表面板 -->
+  <div id="playlist-panel" class="playlist-panel" style="display:none">
+    <div class="playlist-header">
+      <span class="playlist-title">🎵 播放列表</span>
+      <button id="playlist-close" class="playlist-close-btn">✕</button>
+    </div>
+    <div id="playlist-items" class="playlist-items"></div>
+  </div>
+
+  <!-- 键盘快捷键帮助弹窗 -->
+  <div id="shortcuts-overlay" class="shortcuts-overlay" style="display:none"></div>
+  <div id="shortcuts-modal" class="shortcuts-modal" style="display:none">
+    <div class="shortcuts-header">
+      <span>⌨️ 键盘快捷键</span>
+      <button id="shortcuts-close" class="icon-btn">✕</button>
+    </div>
+    <div class="shortcuts-body">
+      <div class="shortcut-group">
+        <h4>全局</h4>
+        <div class="shortcut-item"><kbd>/</kbd><span>聚焦搜索框</span></div>
+        <div class="shortcut-item"><kbd>G</kbd><span>切换到网格视图</span></div>
+        <div class="shortcut-item"><kbd>L</kbd><span>切换到列表视图</span></div>
+        <div class="shortcut-item"><kbd>?</kbd><span>显示快捷键帮助</span></div>
+        <div class="shortcut-item"><kbd>Esc</kbd><span>关闭当前面板</span></div>
+      </div>
+      <div class="shortcut-group">
+        <h4>媒体查看器</h4>
+        <div class="shortcut-item"><kbd>←</kbd><span>上一个</span></div>
+        <div class="shortcut-item"><kbd>→</kbd><span>下一个</span></div>
+        <div class="shortcut-item"><kbd>+</kbd><span>放大图片</span></div>
+        <div class="shortcut-item"><kbd>-</kbd><span>缩小图片</span></div>
+        <div class="shortcut-item"><kbd>0</kbd><span>重置缩放</span></div>
+      </div>
+      <div class="shortcut-group">
+        <h4>书籍阅读器</h4>
+        <div class="shortcut-item"><kbd>←</kbd><span>上一页</span></div>
+        <div class="shortcut-item"><kbd>→</kbd><span>下一页</span></div>
+        <div class="shortcut-item"><kbd>Ctrl+F</kbd><span>搜索文本</span></div>
+      </div>
+      <div class="shortcut-group">
+        <h4>沉浸式音乐</h4>
+        <div class="shortcut-item"><kbd>Space</kbd><span>播放/暂停</span></div>
+        <div class="shortcut-item"><kbd>←</kbd><span>上一首</span></div>
+        <div class="shortcut-item"><kbd>→</kbd><span>下一首</span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 文件标签编辑弹窗 -->
+  <div id="tag-overlay" class="tag-overlay" style="display:none"></div>
+  <div id="tag-modal" class="tag-modal" style="display:none">
+    <div class="tag-header">
+      <span>🏷️ 文件标签</span>
+      <button id="tag-close" class="icon-btn">✕</button>
+    </div>
+    <div class="tag-body">
+      <div id="tag-current" class="tag-current"></div>
+      <div class="tag-input-row">
+        <input type="text" id="tag-input" class="tag-input" placeholder="输入标签名（回车添加）" maxlength="20">
+        <button id="tag-add-btn" class="tag-add-btn">+</button>
+      </div>
+      <div class="tag-presets">
+        <span class="tag-presets-label">快捷标签：</span>
+        <button class="tag-preset" data-tag="重要">重要</button>
+        <button class="tag-preset" data-tag="待看">待看</button>
+        <button class="tag-preset" data-tag="已看">已看</button>
+        <button class="tag-preset" data-tag="收藏">收藏</button>
+        <button class="tag-preset" data-tag="工作">工作</button>
+        <button class="tag-preset" data-tag="学习">学习</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 设置导入/导出按钮（在设置弹窗中） -->
+
+  <!-- 设置导入隐藏input -->
+  <input type="file" id="settings-import-input" accept=".json" style="display:none">
+
+  <div id="toast-container" class="toast-container"></div>
+
+  <script src="filelist.js?v=2.0"></script>
+  <script>
+    if (window.__FILELIST__) {
+      document.getElementById('no-filelist').style.display = 'none';
+      document.getElementById('app').style.display = 'flex';
+    }
+  </script>
+  <script src="app.js?v=3.0"></script>
+</body>
+</html>
